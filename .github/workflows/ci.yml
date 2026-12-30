@@ -50,7 +50,7 @@ jobs:
           cat coverage/coverage-report.txt
 
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: node-test-coverage-${{ matrix.node-version }}
@@ -107,7 +107,7 @@ jobs:
             app.js server.js package.json package-lock.json node_modules
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pipeit-app-${{ github.sha }}
           path: release/*.zip
