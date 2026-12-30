@@ -16,6 +16,7 @@ permissions:
   contents: read
 
 jobs:
+
   # JOB 1: TEST ON NODE.JS 20 AND 22
   test:
     name: Test on Node.js ${{ matrix.node-version }}
@@ -37,12 +38,25 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
+      - name: Run tests with coverage
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage > coverage/coverage-report.txt 2>&1
+          cat coverage/coverage-report.txt
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: node-test-coverage-${{ matrix.node-version }}
+          path: coverage/coverage-report.txt
+          if-no-files-found: error
+          retention-days: 14
 
   # JOB 2: ESLINT - RUNS IN PARALLEL WITH TEST
   lint:
