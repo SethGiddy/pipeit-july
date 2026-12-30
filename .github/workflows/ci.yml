@@ -79,7 +79,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # Prevent simultaneous production deployments
     concurrency:
       group: render-production
       cancel-in-progress: false
@@ -133,3 +132,19 @@ jobs:
           curl --fail --silent --show-error "$RENDER_SERVICE_URL/health"
           curl --fail --silent --show-error "$RENDER_SERVICE_URL/" > /dev/null
           echo "Live health and home page OK."
+
+      # BONUS 05: GITHUB ACTIONS DEPLOYMENT SUMMARY
+      - name: Write deployment summary
+        if: success()
+        run: |
+          {
+            echo "## Deployment successful"
+            echo ""
+            echo "**Application URL:** $RENDER_SERVICE_URL"
+            echo ""
+            echo "**Deployed commit SHA:** $GITHUB_SHA"
+            echo ""
+            echo "**Health endpoint:** $RENDER_SERVICE_URL/health"
+            echo ""
+            echo "**Version endpoint:** $RENDER_SERVICE_URL/version"
+          } >> "$GITHUB_STEP_SUMMARY"
