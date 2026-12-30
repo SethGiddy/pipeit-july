@@ -16,10 +16,16 @@ permissions:
   contents: read
 
 jobs:
-  # JOB 1: RUN AUTOMATED TESTS
+  # JOB 1: TEST ON NODE.JS 20 AND 22
   test:
-    name: Install and test
+    name: Test on Node.js ${{ matrix.node-version }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: [20, 22]
+
     timeout-minutes: 10
 
     steps:
@@ -29,7 +35,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Install dependencies
@@ -38,7 +44,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-  # JOB 2: RUN ESLINT IN PARALLEL WITH TEST
+  # JOB 2: ESLINT - RUNS IN PARALLEL WITH TEST
   lint:
     name: Lint JavaScript
     runs-on: ubuntu-latest
