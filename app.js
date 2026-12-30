@@ -2,7 +2,7 @@ const express = require('express');
 const app = express();
 
 app.get('/', (req, res) => {
-  res.send('Hello from my first CI/CD project!');
+  res.send('Hello from my successful CI/CD release!');
 });
 
 app.get('/health', (req, res) => {
