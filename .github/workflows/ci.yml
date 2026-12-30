@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  # JOB 1: CONTINUOUS INTEGRATION - TEST
+  # JOB 1: RUN AUTOMATED TESTS
   test:
     name: Install and test
     runs-on: ubuntu-latest
@@ -38,10 +38,32 @@ jobs:
       - name: Run tests
         run: npm test
 
-  # JOB 2: PACKAGE APPLICATION
+  # JOB 2: RUN ESLINT IN PARALLEL WITH TEST
+  lint:
+    name: Lint JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  # JOB 3: PACKAGE APPLICATION
   package:
     name: Package application
-    needs: test
+    needs: [test, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -71,10 +93,10 @@ jobs:
           path: release/*.zip
           retention-days: 14
 
-  # JOB 3: CONTINUOUS DEPLOYMENT - DEPLOY AND VERIFY
+  # JOB 4: DEPLOY AND VERIFY
   deploy:
     name: Deploy and verify live app
-    needs: [test, package]
+    needs: [test, lint, package]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -133,7 +155,7 @@ jobs:
           curl --fail --silent --show-error "$RENDER_SERVICE_URL/" > /dev/null
           echo "Live health and home page OK."
 
-      # BONUS 05: GITHUB ACTIONS DEPLOYMENT SUMMARY
+      # BONUS 05: DEPLOYMENT SUMMARY
       - name: Write deployment summary
         if: success()
         run: |
