@@ -19,7 +19,7 @@ async function startServer(t) {
 
 // Test 1: Addition function
 test('add() adds two numbers', () => {
-    assert.equal(add(2, 3), 5);
+    assert.equal(add(2, 3), 99);
 });
 
 // Test 2: Health endpoint
